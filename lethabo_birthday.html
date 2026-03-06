@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Lethabo</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg,#05060a 0%,#0b0f1a 100%);
+            color:#fff;
+            overflow:hidden;
+        }
+
+        /* Hacker stream */
+        .stream{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+        .stream span{position:absolute;top:-10vh;color:#ff88d1;font-weight:700;opacity:0.9;white-space:nowrap;filter:drop-shadow(0 0 6px rgba(255,136,209,0.6));}
+
+        @keyframes fall{to{transform:translateY(120vh) rotate(360deg);opacity:0}}
+
+        /* Countdown */
+        .countdown{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:12rem;font-weight:900;z-index:25;pointer-events:none;color:#fff;text-shadow:0 0 30px rgba(255,255,255,0.08)}
+
+        /* Sequence (words/cake/gif) */
+        .sequence{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;pointer-events:none}
+        .sequence .word{font-size:4rem;font-weight:800;opacity:0;transition:opacity .4s,transform .4s}
+        .sequence .show{opacity:1;transform:translateY(0)}
+
+        .gif-box img{max-width:50vw;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+
+        /* Booklet */
+        .booklet-wrap{position:fixed;left:50%;top:60%;transform:translate(-50%,-50%);z-index:40;display:none;pointer-events:auto}
+        .whiteboard{position:fixed;left:50%;top:20%;transform:translateX(-50%);background:rgba(255,255,255,0.9);color:#111;padding:8px 18px;border-radius:24px;font-weight:700;z-index:45;opacity:0;transition:opacity .4s}
+        .booklet{width:420px;height:300px;position:relative;transform-origin:left center;transition:transform .6s;perspective:1200px}
+        .cover{position:absolute;inset:0;background:linear-gradient(135deg,#ffb6d5,#ff87c2);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2b0b1e;box-shadow:0 12px 40px rgba(0,0,0,0.6);transform-origin:left center}
+        .pages{position:absolute;inset:0;display:flex}
+        .page{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:6px;overflow:hidden;margin:6px;box-shadow:0 8px 30px rgba(0,0,0,0.4)}
+        .page img{width:100%;height:100%;object-fit:cover}
+
+        .booklet.open .cover{transform:rotateY(-170deg);transition:transform .8s}
+        .booklet.open .pages{opacity:1;transform:translateX(0)}
+
+        /* Burst images */
+        .burst-item{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);transition:transform 1.2s cubic-bezier(.2,.9,.2,1),opacity 1.2s;opacity:0}
+
+        /* small helper for mobile */
+        @media (max-width:600px){.countdown{font-size:6rem}.sequence .word{font-size:2rem}.booklet{width:300px;height:220px}}
+        
+        /* Heart Burst Section */
+        .heart-burst {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 70;
+        }
+
+        .heart-burst.active { display:flex }
+
+        .heart-outline { position: relative; width: 300px; height: 300px }
+
+        .heart-photo {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid white;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.5s ease;
+        }
+
+        .heart-photo.show { opacity:1; transform:scale(1) }
+
+        .heart-photo img{width:100%;height:100%;object-fit:cover}
+
+        .heart-photo:nth-child(1){top:0;left:50%;transform:translateX(-50%) scale(0)}
+        .heart-photo:nth-child(2){top:15%;left:75%}
+        .heart-photo:nth-child(3){top:40%;left:85%}
+        .heart-photo:nth-child(4){top:65%;left:75%}
+        .heart-photo:nth-child(5){top:80%;left:50%;transform:translateX(-50%) scale(0)}
+        .heart-photo:nth-child(6){top:65%;left:25%}
+        .heart-photo:nth-child(7){top:40%;left:15%}
+        .heart-photo:nth-child(8){top:15%;left:25%}
+        .heart-photo:nth-child(9){top:35%;left:50%;transform:translateX(-50%) scale(0);width:80px;height:80px}
+
+        .heart-photo.show:nth-child(1){transform:translateX(-50%) scale(1)}
+        .heart-photo.show:nth-child(5){transform:translateX(-50%) scale(1)}
+        .heart-photo.show:nth-child(9){transform:translateX(-50%) scale(1)}
+
+        .heart-message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:white;font-size:1.2rem;text-shadow:0 0 20px rgba(0,0,0,0.8);opacity:0;transition:opacity 1s ease;z-index:80;width:200px}
+        .heart-message.show{opacity:1}
+    </style>
+</head>
+<body>
+    <!-- Hacker-style falling stream (1s/0s and hearts) -->
+    <div class="stream" id="stream"></div>
+
+    <!-- Countdown overlay (over the stream) -->
+    <div class="countdown" id="countdown">3</div>
+
+    <!-- Words / Cake / GIF sequence container -->
+    <div class="sequence" id="sequence"></div>
+
+    <!-- Booklet container -->
+    <div class="booklet-wrap" id="bookletWrap" aria-hidden="true">
+        <div class="whiteboard" id="whiteboard">&nbsp;</div>
+        <div class="booklet" id="booklet">
+            <div class="cover" id="cover">
+                <h3>Little Booklet</h3>
+                <p>Swipe to open</p>
+            </div>
+            <div class="pages" id="pages">
+                <div class="page left" id="page1"><img src="Lethabo 1.jpeg" alt="p1"></div>
+                <div class="page right" id="page2"><img src="Lethabo 2.jpeg" alt="p2"></div>
+                <div class="page left" id="page3"><img src="Lethabo 3.jpeg" alt="p3"></div>
+                <div class="page right" id="page4"><img src="Lethabo 4.jpeg" alt="p4"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Birthday title removed as requested -->
+
+    <!-- Photo gallery removed — images now only appear inside the booklet -->
+
+    <!-- Heart Burst Section -->
+    <div class="heart-burst" id="heartBurst">
+        <div class="heart-outline">
+            <div class="heart-photo"><img src="Lethabo 1.jpeg" alt=""></div>
+            <div class="heart-photo"><img src="Lethabo 2.jpeg" alt=""></div>
+            <div class="heart-photo"><img src="Lethabo 3.jpeg" alt=""></div>
+            <div class="heart-photo"><img src="Lethabo 4.jpeg" alt=""></div>
+            <div class="heart-photo"><img src="Lethabo 1.jpeg" alt=""></div>
+            <div class="heart-photo"><img src="Lethabo 2.jpeg" alt=""></div>
+            <div class="heart-photo"><img src="Lethabo 3.jpeg" alt=""></div>
+            <div class="heart-photo"><img src="Lethabo 4.jpeg" alt=""></div>
+            <div class="heart-photo"><img src="Lethabo 1.jpeg" alt=""></div>
+        </div>
+        <div class="heart-message" id="heartMessage">With love 💕</div>
+    </div>
+
+    <!-- Final Message (text removed as requested) -->
+    <div class="final-message" id="finalMessage"></div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Audio -->
+    <audio id="bgMusic" loop>
+        <!-- Add your music file URL here -->
+        <source src="" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // helper
+        const wait = ms => new Promise(res=>setTimeout(res,ms));
+
+        // stream: create falling 1s/0s and pink hearts
+        function initStream(){
+            const stream = document.getElementById('stream');
+            const cols = Math.max(30, Math.floor(window.innerWidth/20));
+            for(let i=0;i<cols;i++){
+                const left = (i/cols)*100 + Math.random()*2;
+                const count = 10 + Math.floor(Math.random()*20);
+                for(let j=0;j<count;j++){
+                    const s = document.createElement('span');
+                    const char = Math.random() < 0.12 ? '❤' : (Math.random()<0.5 ? '1' : '0');
+                    s.textContent = char;
+                    s.style.left = (left + Math.random()*2) + '%';
+                    s.style.fontSize = (12 + Math.random()*28) + 'px';
+                    const dur = 4 + Math.random()*6;
+                    const delay = Math.random()*6;
+                    s.style.animation = `fall ${dur}s linear ${delay}s infinite`;
+                    s.style.opacity = 0.9 - Math.random()*0.5;
+                    stream.appendChild(s);
+                }
+            }
+        }
+
+        // Countdown on top of stream
+        async function runCountdown(){
+            const cd = document.getElementById('countdown');
+            cd.style.opacity = 1;
+            for(let n=3;n>=1;n--){
+                cd.textContent = n;
+                cd.style.transform = 'scale(1.1)';
+                await wait(900);
+                cd.style.transform = 'scale(0.9)';
+                await wait(100);
+            }
+            cd.style.opacity = 0;
+            await wait(400);
+        }
+
+        // show words one at a time
+        async function showWords(){
+            const sequence = document.getElementById('sequence');
+            const words = ['HAPPY','BIRTHDAY','TO','LETHABO'];
+            for(const w of words){
+                const el = document.createElement('div');
+                el.className = 'word';
+                el.textContent = w;
+                sequence.appendChild(el);
+                // animate in
+                requestAnimationFrame(()=>el.classList.add('show'));
+                await wait(2000);
+                el.classList.remove('show');
+                el.remove();
+                await wait(200);
+            }
+            // cake
+            const cake = document.createElement('div');
+            cake.className = 'word';
+            cake.style.fontSize = '6rem';
+            cake.textContent = '🎂';
+            document.getElementById('sequence').appendChild(cake);
+            requestAnimationFrame(()=>cake.classList.add('show'));
+            await wait(2000);
+            cake.classList.remove('show');
+            cake.remove();
+        }
+
+        // show GIF for 4 seconds
+        async function showGif(){
+            const seq = document.getElementById('sequence');
+            const box = document.createElement('div');
+            box.className = 'gif-box';
+            const img = document.createElement('img');
+            img.src = 'https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif';
+            box.appendChild(img);
+            seq.appendChild(box);
+            await wait(4000);
+            box.remove();
+        }
+
+        // Booklet interactions
+        let bookletState = 0; // 0=cover,1=pages12,2=pages34,3=closed
+        function showBooklet(){
+            const wrap = document.getElementById('bookletWrap');
+            const booklet = document.getElementById('booklet');
+            const white = document.getElementById('whiteboard');
+            wrap.style.display = 'block';
+            white.style.opacity = 1;
+            // show cover initially
+            bookletState = 0;
+            updatePages();
+
+            // detect swipe or click
+            let startX = 0;
+            function start(e){ startX = e.touches ? e.touches[0].clientX : e.clientX; }
+            function end(e){
+                const x = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+                const dx = x - startX;
+                if(dx < -30 || dx > 30){ advanceBooklet(); }
+            }
+            booklet.addEventListener('touchstart', start);
+            booklet.addEventListener('touchend', end);
+            booklet.addEventListener('click', ()=>advanceBooklet());
+        }
+
+        function updatePages(){
+            const booklet = document.getElementById('booklet');
+            const white = document.getElementById('whiteboard');
+            const p1 = document.getElementById('page1');
+            const p2 = document.getElementById('page2');
+            const p3 = document.getElementById('page3');
+            const p4 = document.getElementById('page4');
+
+            if(bookletState === 0){
+                // cover visible
+                booklet.classList.remove('open');
+                p1.style.display = p2.style.display = p3.style.display = p4.style.display = 'none';
+                document.getElementById('cover').style.display = 'flex';
+                white.style.opacity = 0;
+            }else if(bookletState === 1){
+                    // open and show first 2 pages
+                    document.getElementById('cover').style.display = 'none';
+                    booklet.classList.add('open');
+                    p1.style.display = p2.style.display = 'flex';
+                    p3.style.display = p4.style.display = 'none';
+                    // whiteboard: show celebration message (removed explicit "HAPPY BIRTHDAY LETHABO")
+                    white.textContent = 'HAVE A WONDERFUL DAY ❤️';
+                    white.style.opacity = 1;
+            }else if(bookletState === 2){
+                // show next two pages
+                p1.style.display = p2.style.display = 'none';
+                p3.style.display = p4.style.display = 'flex';
+                // whiteboard: show longer message
+                white.textContent = "AS LONG AS YOU'RE SMILING, I'M HAPPY, STAY HAPPY";
+                white.style.opacity = 1;
+            }else{
+                // closing
+                const wrap = document.getElementById('bookletWrap');
+                wrap.style.transition = 'opacity .8s';
+                wrap.style.opacity = 0;
+                setTimeout(()=>{ wrap.style.display = 'none'; wrap.style.opacity = 1; }, 900);
+            }
+        }
+
+        function advanceBooklet(){
+            bookletState++;
+            updatePages();
+            if(bookletState === 3){
+                // after closing, start burst
+                setTimeout(()=>burstImages(),900);
+            }
+        }
+
+        // Show heart burst using the heart-burst element
+        function burstImages(){
+            showHeartBurst();
+        }
+
+        function showHeartBurst(){
+            const heartBurst = document.getElementById('heartBurst');
+            const photos = document.querySelectorAll('.heart-photo');
+            const message = document.getElementById('heartMessage');
+            heartBurst.classList.add('active');
+            // Animate photos popping in
+            photos.forEach((photo, index) => {
+                setTimeout(() => { photo.classList.add('show'); }, index * 200);
+            });
+            // Show message after photos
+            setTimeout(() => { message.classList.add('show'); }, photos.length * 200 + 500);
+            // small sparkle loop
+            setInterval(()=>{
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                s.style.left = Math.random()*window.innerWidth + 'px';
+                s.style.top = Math.random()*window.innerHeight + 'px';
+                document.body.appendChild(s);
+                setTimeout(()=>s.remove(),1200);
+            }, 500);
+        }
+
+        // Orchestrate everything
+        async function mainFlow(){
+            initStream();
+            await wait(800);
+            await runCountdown();
+            await showWords();
+            await showGif();
+            // show booklet and wait for user swipes
+            showBooklet();
+            // booklet advance is user-driven; when they close, burst starts
+        }
+
+        // start automatically
+        window.addEventListener('load',()=>{ mainFlow().catch(console.error); });
+    </script>
+</body>
+</html>
